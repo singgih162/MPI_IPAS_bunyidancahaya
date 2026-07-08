@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Media Pembelajaran Interaktif - IPAS Kelas VI</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:wght@400;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- Tailwind CSS (CDN for Rapid Styling) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- SweetAlert2 for Modern Popups -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#4F8EF7',
+                        secondary: '#FFD54F',
+                        accent: '#9C6BFF',
+                        success: '#5ED6A3',
+                        light: '#F5F7FA',
+                        dark: '#1E293B'
+                    },
+                    fontFamily: {
+                        fredoka: ['Fredoka', 'sans-serif'],
+                        poppins: ['Poppins', 'sans-serif'],
+                        nunito: ['Nunito', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* CSS Variables & Global Styles */
+        :root {
+            --radius: 24px;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            overflow-x: hidden;
+            transition: all 0.3s ease;
+        }
+
+        body.dark {
+            background: linear-gradient(135deg, #1a202c 0%, #2d3748 100%);
+            color: white;
+        }
+
+        /* Typography */
+        h1, h2, h3, .title-font { font-family: 'Fredoka', sans-serif; }
+        p, span, div { font-family: 'Nunito', sans-serif; }
+        
+        /* Glassmorphism */
+        .glass {
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-radius: var(--radius);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+        }
+
+        .dark .glass {
+            background: rgba(30, 41, 59, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #f1f5f9;
+        }
+
+        /* Animations */
+        .fade-in { animation: fadeIn 0.5s ease forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .bounce-hover:hover { transform: translateY(-5px); transition: transform 0.2s ease; }
+        
+        .pulse-slow { animation: pulse 3s infinite; }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 10px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #9C6BFF; border-radius: 10px; }
+        
+        /* Specific Elements */
+        .btn-primary {
+            background: linear-gradient(45deg, #4F8EF7, #9C6BFF);
+            color: white;
+            border-radius: 99px;
+            padding: 12px 28px;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(79, 142, 247, 0.4);
+            transition: all 0.3s;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.1rem;
+            letter-spacing: 0.5px;
+        }
+        .btn-primary:hover { transform: scale(1.05); box-shadow: 0 6px 20px rgba(79, 142, 247, 0.6); }
+
+        .card-menu {
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+        .card-menu:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 14px 28px rgba(0,0,0,0.1), 0 10px 10px rgba(0,0,0,0.1);
+            border-color: #FFD54F;
+        }
+
+        /* Simulation CSS */
+        .sound-wave {
+            position: absolute;
+            border: 3px solid #4F8EF7;
+            border-radius: 50%;
+            opacity: 0;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+        }
+        .anim-wave {
+            animation: waveAnim 2s infinite ease-out;
+        }
+        @keyframes waveAnim {
+            0% { width: 20px; height: 20px; opacity: 1; }
+            100% { width: 150px; height: 150px; opacity: 0; }
+        }
+
+        .light-beam {
+            position: absolute;
+            width: 0; height: 0;
+            border-top: 50px solid transparent;
+            border-bottom: 50px solid transparent;
+            border-left: 200px solid rgba(255, 213, 79, 0.6);
+            top: 50%; left: 60px;
+            transform: translateY(-50%);
+            opacity: 0;
+            transition: opacity 0.5s;
+            clip-path: polygon(0 40%, 100% 0, 100% 100%, 0 60%);
+        }
+        .anim-beam { opacity: 1; }
+
+        /* Memory Game Cards */
+        .memory-card {
+            width: calc(25% - 10px);
+            height: 120px;
+            margin: 5px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.5s;
+            cursor: pointer;
+        }
+        @media (max-width: 600px) { .memory-card { width: calc(33.333% - 10px); height: 100px;} }
+        .memory-card.flip { transform: rotateY(180deg); }
+        .front-face, .back-face {
+            width: 100%; height: 100%;
+            position: absolute;
+            border-radius: 15px;
+            backface-visibility: hidden;
+            display: flex; justify-content: center; align-items: center;
+            font-size: 2.5rem;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .front-face { background: white; transform: rotateY(180deg); color: #4F8EF7;}
+        .back-face { background: linear-gradient(135deg, #FFD54F, #FFB74D); color: white;}
+        .dark .front-face { background: #334155; }
+
+        /* Hide elements utility */
+        .hidden-view { display: none !important; }
+
+        /* Print styles */
+        @media print {
+            body { background: white; }
+            .no-print { display: none !important; }
+            .glass { box-shadow: none; border: 1px solid #ccc; }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased" onload="App.init()">
+
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-white dark:bg-slate-900 transition-opacity duration-500">
+        <div class="relative flex justify-center items-center">
+            <div class="animate-spin rounded-full h-32 w-32 border-t-4 border-b-4 border-primary"></div>
+            <i class="ph-fill ph-sun text-4xl text-secondary absolute"></i>
+        </div>
+        <h2 class="mt-4 text-2xl font-bold text-primary font-fredoka animate-pulse">Memuat Media...</h2>
+    </div>
+
+    <!-- Top Navigation (Shared) -->
+    <nav id="top-nav" class="fixed top-0 w-full z-40 p-4 hidden-view no-print">
+        <div class="glass mx-auto max-w-6xl flex justify-between items-center px-6 py-3">
+            <div class="flex items-center gap-3">
+                <button onclick="App.goHome()" class="text-primary hover:text-accent transition-colors">
+                    <i class="ph-fill ph-house text-3xl"></i>
+                </button>
+                <div id="breadcrumb" class="font-poppins font-medium text-sm hidden sm:block">
+                    Beranda
+                </div>
+            </div>
+            <div class="flex items-center gap-4 text-2xl">
+                <button onclick="App.toggleBGM()" id="btn-bgm" class="text-slate-500 hover:text-primary transition" title="Musik Latar">
+                    <i class="ph-fill ph-speaker-slash"></i>
+                </button>
+                <button onclick="App.toggleTheme()" class="text-slate-500 hover:text-secondary transition" title="Mode Gelap/Terang">
+                    <i class="ph-fill ph-moon"></i>
+                </button>
+                <button onclick="App.toggleFullScreen()" class="text-slate-500 hover:text-success transition hidden sm:block" title="Layar Penuh">
+                    <i class="ph-fill ph-corners-out"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Container -->
+    <main class="pt-24 pb-12 px-4 max-w-6xl mx-auto min-h-screen flex flex-col">
+
+        <!-- ==================== SPLASH SCREEN ==================== -->
+        <section id="view-splash" class="flex-grow flex flex-col items-center justify-center text-center fade-in">
+            <div class="glass p-8 md:p-12 max-w-2xl w-full relative overflow-hidden">
+                <!-- Decorative Elements -->
+                <i class="ph-fill ph-sun text-secondary text-6xl absolute -top-4 -right-4 pulse-slow opacity-50"></i>
+                <i class="ph-fill ph-music-notes text-primary text-5xl absolute bottom-4 -left-4 pulse-slow opacity-50" style="animation-delay: 1s;"></i>
+                
+                <h2 class="text-accent text-lg md:text-xl font-bold tracking-widest mb-2">IPAS KELAS VI SD</h2>
+                <h1 class="text-4xl md:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent mb-4 title-font leading-tight">
+                    MEDIA PEMBELAJARAN INTERAKTIF
+                </h1>
+                <h3 class="text-2xl font-bold text-slate-700 dark:text-slate-200 mb-8 title-font">
+                    Bab Bunyi dan Cahaya
+                </h3>
+                
+                <div class="w-48 h-48 mx-auto mb-8 bg-white rounded-full flex items-center justify-center shadow-lg border-4 border-light p-4">
+                    <!-- Placeholder Illustration -->
+                    <div class="relative w-full h-full flex items-center justify-center">
+                        <i class="ph-duotone ph-student text-6xl text-primary absolute left-4"></i>
+                        <i class="ph-duotone ph-lightbulb text-5xl text-secondary absolute right-4 top-4"></i>
+                        <i class="ph-duotone ph-speaker-high text-5xl text-accent absolute bottom-4"></i>
+                    </div>
+                </div>
+
+                <p class="text-slate-600 dark:text-slate-300 mb-8 font-medium">
+                    Mari belajar sains dengan cara yang menyenangkan, interaktif, dan mudah dipahami!
+                </p>
+
+                <button onclick="App.startApp()" class="btn-primary text-xl flex items-center justify-center gap-2 mx-auto w-full sm:w-auto">
+                    <i class="ph-fill ph-play-circle text-2xl"></i> Mulai Belajar
+                </button>
+            </div>
+        </section>
+
+
+        <!-- ==================== DASHBOARD (MENU UTAMA) ==================== -->
+        <section id="view-dashboard" class="flex-grow hidden-view fade-in">
+            <div class="text-center mb-10">
+                <h1 class="text-4xl font-bold text-primary mb-2 title-font">Halo, Penjelajah Sains! 👋</h1>
+                <p class="text-lg text-slate-600 dark:text-slate-300">Pilih menu di bawah ini untuk memulai petualangan belajarmu.</p>
+            </div>
+
+            <div class="glass p-6 md:p-8 mb-10 max-w-4xl mx-auto text-left fade-in">
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div>
+                        <h3 class="font-bold text-xl mb-3 text-primary flex items-center gap-2"><i class="ph-fill ph-target"></i> Tujuan Pembelajaran</h3>
+                        <ul class="list-disc pl-6 space-y-2 text-slate-600 dark:text-slate-300 text-sm">
+                            <li>Murid mampu memahami konsep bunyi dan cahaya.</li>
+                            <li>Murid mampu mengidentifikasi sifat-sifat bunyi dan cahaya.</li>
+                            <li>Murid dapat menjelaskan penerapan konsep tersebut dalam kehidupan sehari-hari.</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-xl mb-3 text-secondary flex items-center gap-2"><i class="ph-fill ph-info"></i> Petunjuk Penggunaan</h3>
+                        <ol class="list-decimal pl-6 space-y-2 text-slate-600 dark:text-slate-300 text-sm">
+                            <li>Pelajari <strong>Materi</strong> secara berurutan.</li>
+                            <li>Gunakan simulasi interaktif untuk memahami konsep.</li>
+                            <li>Mainkan <strong>Games</strong> untuk mengasah ingatan.</li>
+                            <li>Kerjakan <strong>Latihan</strong> sebelum memulai <strong>Kuis/Asesmen</strong>.</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+                <!-- Menu Items -->
+                <div onclick="App.navigate('materi-menu', 'Materi')" class="glass p-6 flex flex-col items-center justify-center text-center card-menu">
+                    <div class="w-16 h-16 rounded-full bg-blue-100 flex items-center justify-center mb-4 text-primary">
+                        <i class="ph-fill ph-book-open-text text-3xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold title-font">Materi</h3>
+                </div>
+
+                <div onclick="App.navigate('contoh', 'Contoh')" class="glass p-6 flex flex-col items-center justify-center text-center card-menu">
+                    <div class="w-16 h-16 rounded-full bg-yellow-100 flex items-center justify-center mb-4 text-secondary">
+                        <i class="ph-fill ph-lightbulb text-3xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold title-font">Contoh</h3>
+                </div>
+
+                <div onclick="App.navigate('games', 'Games')" class="glass p-6 flex flex-col items-center justify-center text-center card-menu">
+                    <div class="w-16 h-16 rounded-full bg-purple-100 flex items-center justify-center mb-4 text-accent">
+                        <i class="ph-fill ph-game-controller text-3xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold title-font">Games</h3>
+                </div>
+
+                <div onclick="App.navigate('latihan', 'Latihan')" class="glass p-6 flex flex-col items-center justify-center text-center card-menu">
+                    <div class="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mb-4 text-success">
+                        <i class="ph-fill ph-pencil-simple text-3xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold title-font">Latihan</h3>
+                </div>
+
+                <div onclick="App.navigate('kuis', 'Kuis')" class="glass p-6 flex flex-col items-center justify-center text-center card-menu">
+                    <div class="w-16 h-16 rounded-full bg-red-100 flex items-center justify-center mb-4 text-red-500">
+                        <i class="ph-fill ph-timer text-3xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold title-font">Kuis</h3>
+                </div>
+
+                <div onclick="App.navigate('asesmen', 'Asesmen')" class="glass p-6 flex flex-col items-center justify-center text-center card-menu">
+                    <div class="w-16 h-16 rounded-full bg-indigo-100 flex items-center justify-center mb-4 text-indigo-500">
+                        <i class="ph-fill ph-exam text-3xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold title-font">Asesmen</h3>
+                </div>
+
+                <div onclick="App.navigate('refleksi', 'Refleksi')" class="glass p-6 flex flex-col items-center justify-center text-center card-menu">
+                    <div class="w-16 h-16 rounded-full bg-pink-100 flex items-center justify-center mb-4 text-pink-500">
+                        <i class="ph-fill ph-star text-3xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold title-font">Refleksi</h3>
+                </div>
+            </div>
+
+            <!-- Profil Guru (Pindah ke bawah dashboard) -->
+            <div class="mt-12 glass p-8 max-w-2xl mx-auto text-center fade-in">
+                <div class="w-32 h-32 mx-auto bg-slate-200 rounded-full border-4 border-white shadow-lg overflow-hidden mb-4 flex items-center justify-center">
+                    <img src="https://i.imgur.com/KnCkVP5.jpeg" onerror="this.src='https://placehold.co/128x128/4F8EF7/FFFFFF?text=Foto+Guru'" alt="Foto Profil Singgih Primantoro Santoso" class="w-full h-full object-cover">
+                </div>
+                <h2 class="text-3xl font-bold title-font mb-1">Singgih Primantoro Santoso</h2>
+                <p class="text-lg text-primary font-bold mb-4">Guru Kelas VI SD Fransiskus Pringsewu</p>
+            </div>
+        </section>
+
+        <!-- ==================== MATERI MENU ==================== -->
+        <section id="view-materi-menu" class="flex-grow hidden-view fade-in flex flex-col items-center justify-center">
+            <h2 class="text-3xl font-bold mb-8 title-font text-center">Pilih Topik Materi</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 w-full max-w-4xl">
+                <!-- Bunyi Card -->
+                <div onclick="App.navigate('materi-bunyi', 'Materi > Bunyi')" class="glass p-8 flex flex-col items-center text-center card-menu relative overflow-hidden group">
+                    <div class="absolute inset-0 bg-gradient-to-br from-blue-400 to-accent opacity-0 group-hover:opacity-10 transition-opacity"></div>
+                    <i class="ph-duotone ph-speaker-high text-8xl text-primary mb-4"></i>
+                    <h3 class="text-2xl font-bold title-font mb-2">A. Energi Bunyi</h3>
+                    <p class="text-slate-600 dark:text-slate-300">Pelajari tentang getaran, perambatan, dan sifat-sifat bunyi.</p>
+                </div>
+                <!-- Cahaya Card -->
+                <div onclick="App.navigate('materi-cahaya', 'Materi > Cahaya')" class="glass p-8 flex flex-col items-center text-center card-menu relative overflow-hidden group">
+                    <div class="absolute inset-0 bg-gradient-to-br from-yellow-300 to-orange-400 opacity-0 group-hover:opacity-10 transition-opacity"></div>
+                    <i class="ph-duotone ph-sun text-8xl text-secondary mb-4"></i>
+                    <h3 class="text-2xl font-bold title-font mb-2">B. Energi Cahaya</h3>
+                    <p class="text-slate-600 dark:text-slate-300">Pelajari sumber cahaya, sifat merambat lurus, pemantulan, dan pembiasan.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== MATERI: BUNYI ==================== -->
+        <section id="view-materi-bunyi" class="flex-grow hidden-view fade-in">
+            <div class="glass p-6 md:p-10 mb-6">
+                <h2 class="text-3xl font-bold text-primary mb-4 title-font">A. Pengertian dan Sifat Bunyi</h2>
+                <div class="grid md:grid-cols-2 gap-8 items-center">
+                    <div>
+                        <p class="text-lg mb-4 text-justify">
+                            <strong>Bunyi</strong> adalah energi yang dihasilkan oleh benda yang bergetar. Benda yang menghasilkan bunyi disebut <strong>sumber bunyi</strong>.
+                        </p>
+                        <ul class="list-disc pl-5 space-y-2 mb-4">
+                            <li>Bunyi memerlukan medium (padat, cair, gas) untuk merambat.</li>
+                            <li>Bunyi <strong>tidak dapat</strong> merambat di ruang hampa.</li>
+                            <li>Sifat Bunyi: Dapat dipantulkan (Gema/Gaung) dan diserap (oleh karpet/busa).</li>
+                        </ul>
+                    </div>
+                    
+                    <!-- Simulasi Bunyi -->
+                    <div class="bg-blue-50 dark:bg-slate-800 rounded-2xl p-6 text-center border-2 border-dashed border-blue-200">
+                        <h4 class="font-bold mb-2">Simulasi Gelombang Bunyi</h4>
+                        <p class="text-sm mb-6 text-slate-500">Klik speaker untuk melihat gelombang bunyi.</p>
+                        <div class="relative w-32 h-32 mx-auto cursor-pointer" onclick="App.Simulations.playBunyi()">
+                            <!-- Gelombang CSS -->
+                            <div id="sim-wave-1" class="sound-wave"></div>
+                            <div id="sim-wave-2" class="sound-wave" style="animation-delay: 0.5s;"></div>
+                            <div id="sim-wave-3" class="sound-wave" style="animation-delay: 1s;"></div>
+                            <!-- Speaker Icon -->
+                            <div class="absolute inset-0 bg-white rounded-full flex items-center justify-center shadow-lg z-10">
+                                <i class="ph-fill ph-speaker-high text-5xl text-primary" id="sim-speaker-icon"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flex justify-between mt-8">
+                <button onclick="App.navigate('materi-menu', 'Materi')" class="btn-primary bg-slate-400 hover:bg-slate-500 text-white">Kembali</button>
+                <button onclick="App.navigate('materi-cahaya', 'Materi > Cahaya')" class="btn-primary">Lanjut ke Cahaya <i class="ph-bold ph-arrow-right ml-2"></i></button>
+            </div>
+        </section>
+
+        <!-- ==================== MATERI: CAHAYA ==================== -->
+        <section id="view-materi-cahaya" class="flex-grow hidden-view fade-in">
+            <div class="glass p-6 md:p-10 mb-6">
+                <h2 class="text-3xl font-bold text-secondary mb-4 title-font">B. Pengertian dan Sifat Cahaya</h2>
+                <div class="grid md:grid-cols-2 gap-8 items-center">
+                    <div>
+                        <p class="text-lg mb-4 text-justify">
+                            <strong>Cahaya</strong> adalah bentuk energi yang dapat ditangkap oleh mata. Sumber cahaya terbesar di bumi adalah Matahari.
+                        </p>
+                        <h4 class="font-bold mt-4 mb-2">Sifat-sifat Cahaya:</h4>
+                        <ul class="list-disc pl-5 space-y-2 mb-4">
+                            <li>Merambat lurus.</li>
+                            <li>Menembus benda bening (kaca, air jernih).</li>
+                            <li>Dapat dipantulkan (oleh cermin).</li>
+                            <li>Dapat dibiaskan/dibelokkan (pensil tampak patah di gelas air).</li>
+                            <li>Dapat diuraikan (pelangi).</li>
+                        </ul>
+                    </div>
+                    
+                    <!-- Simulasi Cahaya -->
+                    <div class="bg-yellow-50 dark:bg-slate-800 rounded-2xl p-6 text-center border-2 border-dashed border-yellow-200">
+                        <h4 class="font-bold mb-2">Simulasi Cahaya Merambat</h4>
+                        <p class="text-sm mb-6 text-slate-500">Klik senter untuk menyalakan cahaya.</p>
+                        <div class="relative w-64 h-32 mx-auto flex items-center">
+                            <!-- Flashlight Icon -->
+                            <i class="ph-fill ph-flashlight text-6xl text-slate-700 dark:text-slate-300 cursor-pointer z-10 bounce-hover" onclick="App.Simulations.playCahaya()"></i>
+                            <!-- Light Beam CSS -->
+                            <div id="sim-beam" class="light-beam"></div>
+                            <!-- Object -->
+                            <div class="absolute right-0 w-4 h-24 bg-blue-300 rounded shadow-md border border-white"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flex justify-between mt-8">
+                <button onclick="App.navigate('materi-bunyi', 'Materi > Bunyi')" class="btn-primary bg-slate-400 text-white"><i class="ph-bold ph-arrow-left mr-2"></i> Sebelumnya</button>
+                <button onclick="App.navigate('contoh', 'Contoh')" class="btn-primary">Lihat Contoh <i class="ph-bold ph-arrow-right ml-2"></i></button>
+            </div>
+        </section>
+
+        <!-- ==================== CONTOH DALAM KEHIDUPAN ==================== -->
+        <section id="view-contoh" class="flex-grow hidden-view fade-in">
+            <h2 class="text-3xl font-bold mb-6 title-font text-center">Fakta Menarik Sehari-hari</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Contoh 1 -->
+                <div class="glass p-6 flex gap-4 items-start bounce-hover">
+                    <div class="text-4xl text-primary bg-white p-3 rounded-xl shadow"><i class="ph-duotone ph-mountains"></i></div>
+                    <div>
+                        <h4 class="font-bold text-xl mb-1 title-font">Mengapa ada Gema di Gunung?</h4>
+                        <p class="text-sm text-slate-600 dark:text-slate-300">Bunyi suaramu menabrak tebing keras dan memantul kembali ke telingamu. Ini bukti bahwa bunyi dapat dipantulkan.</p>
+                    </div>
+                </div>
+                <!-- Contoh 2 -->
+                <div class="glass p-6 flex gap-4 items-start bounce-hover">
+                    <div class="text-4xl text-accent bg-white p-3 rounded-xl shadow"><i class="ph-duotone ph-rainbow"></i></div>
+                    <div>
+                        <h4 class="font-bold text-xl mb-1 title-font">Bagaimana Pelangi Terbentuk?</h4>
+                        <p class="text-sm text-slate-600 dark:text-slate-300">Cahaya putih matahari melewati titik-titik air hujan dan diuraikan menjadi berbagai warna. Ini bukti cahaya dapat diuraikan (dispersi).</p>
+                    </div>
+                </div>
+                <!-- Contoh 3 -->
+                <div class="glass p-6 flex gap-4 items-start bounce-hover">
+                    <div class="text-4xl text-secondary bg-white p-3 rounded-xl shadow"><i class="ph-duotone ph-sunglasses"></i></div>
+                    <div>
+                        <h4 class="font-bold text-xl mb-1 title-font">Mengapa Kaca Jendela Tembus Pandang?</h4>
+                        <p class="text-sm text-slate-600 dark:text-slate-300">Kaca adalah benda bening. Cahaya dapat melewati benda bening tanpa halangan, sehingga kita bisa melihat keluar.</p>
+                    </div>
+                </div>
+                <!-- Contoh 4 -->
+                <div class="glass p-6 flex gap-4 items-start bounce-hover">
+                    <div class="text-4xl text-success bg-white p-3 rounded-xl shadow"><i class="ph-duotone ph-guitar"></i></div>
+                    <div>
+                        <h4 class="font-bold text-xl mb-1 title-font">Bagaimana Gitar Menghasilkan Nada?</h4>
+                        <p class="text-sm text-slate-600 dark:text-slate-300">Saat senar dipetik, ia bergetar. Getaran senar menggetarkan udara di sekitarnya dan masuk ke lubang resonansi, menghasilkan bunyi.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== GAMES (MEMORY CARD) ==================== -->
+        <section id="view-games" class="flex-grow hidden-view fade-in flex flex-col items-center">
+            <div class="glass p-8 w-full max-w-3xl text-center">
+                <h2 class="text-3xl font-bold text-accent mb-2 title-font">Game: Memori Sains</h2>
+                <p class="mb-4">Temukan pasangan gambar yang sama (Konsep Bunyi & Cahaya)!</p>
+                
+                <div class="flex justify-between items-center mb-6 px-4 bg-white/50 rounded-lg py-2">
+                    <div class="font-bold">Langkah: <span id="game-moves" class="text-primary text-xl">0</span></div>
+                    <button onclick="App.Game.init()" class="bg-accent text-white px-4 py-1 rounded hover:bg-purple-600 transition">Ulangi Game</button>
+                </div>
+
+                <div id="memory-board" class="flex flex-wrap justify-center w-full max-w-2xl mx-auto perspective-1000">
+                    <!-- Cards injected by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== ENGINE KUIS / LATIHAN / ASESMEN ==================== -->
+        <section id="view-quiz-engine" class="flex-grow hidden-view fade-in">
+            <div class="glass p-6 md:p-10 max-w-4xl mx-auto relative">
+                
+                <!-- Header Quiz -->
+                <div class="flex justify-between items-center border-b border-gray-200 dark:border-gray-700 pb-4 mb-6">
+                    <h2 id="quiz-title" class="text-2xl font-bold title-font text-primary">Latihan Soal</h2>
+                    <div id="quiz-timer-container" class="hidden font-mono text-xl font-bold bg-red-100 text-red-600 px-3 py-1 rounded">
+                        <i class="ph-fill ph-clock"></i> <span id="quiz-timer">10:00</span>
+                    </div>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="w-full bg-gray-200 rounded-full h-2.5 mb-6 dark:bg-gray-700">
+                    <div id="quiz-progress" class="bg-success h-2.5 rounded-full transition-all duration-300" style="width: 10%"></div>
+                </div>
+
+                <!-- Question Container -->
+                <div id="quiz-question-container">
+                    <h3 class="text-lg font-bold mb-2">Soal <span id="quiz-current-num">1</span> dari <span id="quiz-total-num">10</span></h3>
+                    <p id="quiz-question-text" class="text-xl mb-6 font-medium text-slate-800 dark:text-slate-100"></p>
+                    
+                    <div id="quiz-options" class="flex flex-col gap-3">
+                        <!-- Options injected by JS -->
+                    </div>
+                </div>
+
+                <!-- Result Container -->
+                <div id="quiz-result-container" class="hidden text-center py-8">
+                    <div id="quiz-badge" class="text-6xl mb-4">🏆</div>
+                    <h2 class="text-3xl font-bold title-font mb-2">Selesai!</h2>
+                    <p class="text-xl mb-6">Skor kamu: <span id="quiz-final-score" class="font-bold text-primary text-3xl">100</span></p>
+                    <p id="quiz-feedback" class="text-lg mb-8 italic"></p>
+                    
+                    <div class="flex justify-center gap-4 no-print">
+                        <button onclick="App.Quiz.reset()" class="btn-primary bg-slate-500">Ulangi</button>
+                        <button onclick="window.print()" class="btn-primary bg-secondary text-slate-800"><i class="ph-bold ph-printer"></i> Cetak Hasil</button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ==================== REFLEKSI ==================== -->
+        <section id="view-refleksi" class="flex-grow hidden-view fade-in">
+            <div class="glass p-6 md:p-10 max-w-3xl mx-auto">
+                <h2 class="text-3xl font-bold mb-6 title-font text-center text-pink-500">Jurnal Refleksiku 🌟</h2>
+                
+                <form id="form-refleksi" onsubmit="App.submitRefleksi(event)" class="space-y-6">
+                    <div>
+                        <label class="block font-bold mb-2">1. Bagaimana perasaanmu belajar hari ini?</label>
+                        <div class="flex gap-4">
+                            <label class="cursor-pointer group flex flex-col items-center">
+                                <input type="radio" name="feeling" value="senang" class="hidden peer" required>
+                                <span class="text-5xl grayscale opacity-50 peer-checked:grayscale-0 peer-checked:opacity-100 group-hover:transform group-hover:scale-110 transition">🤩</span>
+                                <span class="mt-1 text-sm font-bold text-transparent peer-checked:text-primary">Senang</span>
+                            </label>
+                            <label class="cursor-pointer group flex flex-col items-center">
+                                <input type="radio" name="feeling" value="biasa" class="hidden peer">
+                                <span class="text-5xl grayscale opacity-50 peer-checked:grayscale-0 peer-checked:opacity-100 group-hover:transform group-hover:scale-110 transition">😐</span>
+                                <span class="mt-1 text-sm font-bold text-transparent peer-checked:text-yellow-500">Biasa</span>
+                            </label>
+                            <label class="cursor-pointer group flex flex-col items-center">
+                                <input type="radio" name="feeling" value="sedih" class="hidden peer">
+                                <span class="text-5xl grayscale opacity-50 peer-checked:grayscale-0 peer-checked:opacity-100 group-hover:transform group-hover:scale-110 transition">😔</span>
+                                <span class="mt-1 text-sm font-bold text-transparent peer-checked:text-slate-500">Bingung</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block font-bold mb-2">2. Materi apa yang paling kamu sukai?</label>
+                        <select class="w-full p-3 rounded-xl border border-gray-300 dark:bg-slate-700 dark:border-slate-600 focus:outline-none focus:ring-2 focus:ring-primary" required>
+                            <option value="">-- Pilih Materi --</option>
+                            <option value="bunyi">Sifat Bunyi dan Perambatannya</option>
+                            <option value="cahaya">Sifat Cahaya</option>
+                            <option value="contoh">Contoh dalam Kehidupan</option>
+                            <option value="game">Games Interaktif</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block font-bold mb-2">3. Tuliskan satu hal baru yang kamu pelajari hari ini:</label>
+                        <textarea rows="3" class="w-full p-3 rounded-xl border border-gray-300 dark:bg-slate-700 dark:border-slate-600 focus:outline-none focus:ring-2 focus:ring-primary" placeholder="Misal: Saya baru tahu kenapa pensil terlihat patah di dalam air..." required></textarea>
+                    </div>
+
+                    <button type="submit" class="btn-primary w-full bg-pink-500 hover:bg-pink-600 shadow-pink-500/40">Simpan Refleksi</button>
+                </form>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer id="footer" class="text-center py-4 text-sm text-slate-500 hidden-view no-print">
+        &copy; 2026 Media Pembelajaran Interaktif IPAS Kelas VI SD. Dibuat dengan ❤️
+    </footer>
+
+    <!-- ==================== JAVASCRIPT ==================== -->
+    <script>
+        /**
+         * MAIN APPLICATION CONTROLLER
+         * Mengatur navigasi, state, dan utilitas global
+         */
+        const App = {
+            state: {
+                currentView: 'splash',
+                bgmActive: false,
+                isDark: false,
+                quizType: '' // 'latihan', 'kuis', 'asesmen'
+            },
+            
+            // System Audio (Web Audio API for simple clicks - avoids loading external files)
+            audioCtx: null,
+            
+            init: function() {
+                // Initialize theme based on system preference
+                if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                    this.toggleTheme();
+                }
+                
+                // Hide loading screen after 1.5s
+                setTimeout(() => {
+                    document.getElementById('loading-screen').style.opacity = '0';
+                    setTimeout(() => {
+                        document.getElementById('loading-screen').style.display = 'none';
+                    }, 500);
+                }, 1500);
+            },
+
+            initAudio: function() {
+                if (!this.audioCtx) {
+                    this.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+            },
+
+            playSound: function(type = 'click') {
+                if(!this.state.bgmActive) return;
+                this.initAudio();
+                const oscillator = this.audioCtx.createOscillator();
+                const gainNode = this.audioCtx.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(this.audioCtx.destination);
+                
+                if (type === 'click') {
+                    oscillator.type = 'sine';
+                    oscillator.frequency.setValueAtTime(600, this.audioCtx.currentTime);
+                    oscillator.frequency.exponentialRampToValueAtTime(1000, this.audioCtx.currentTime + 0.1);
+                    gainNode.gain.setValueAtTime(0.3, this.audioCtx.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, this.audioCtx.currentTime + 0.1);
+                    oscillator.start();
+                    oscillator.stop(this.audioCtx.currentTime + 0.1);
+                } else if (type === 'success') {
+                    oscillator.type = 'triangle';
+                    oscillator.frequency.setValueAtTime(400, this.audioCtx.currentTime);
+                    oscillator.frequency.setValueAtTime(600, this.audioCtx.currentTime + 0.1);
+                    oscillator.frequency.setValueAtTime(800, this.audioCtx.currentTime + 0.2);
+                    gainNode.gain.setValueAtTime(0.3, this.audioCtx.currentTime);
+                    gainNode.gain.linearRampToValueAtTime(0, this.audioCtx.currentTime + 0.3);
+                    oscillator.start();
+                    oscillator.stop(this.audioCtx.currentTime + 0.3);
+                } else if (type === 'wrong') {
+                    oscillator.type = 'sawtooth';
+                    oscillator.frequency.setValueAtTime(300, this.audioCtx.currentTime);
+                    oscillator.frequency.linearRampToValueAtTime(150, this.audioCtx.currentTime + 0.2);
+                    gainNode.gain.setValueAtTime(0.3, this.audioCtx.currentTime);
+                    gainNode.gain.linearRampToValueAtTime(0, this.audioCtx.currentTime + 0.2);
+                    oscillator.start();
+                    oscillator.stop(this.audioCtx.currentTime + 0.2);
+                }
+            },
+
+            toggleBGM: function() {
+                this.state.bgmActive = !this.state.bgmActive;
+                const icon = document.querySelector('#btn-bgm i');
+                if(this.state.bgmActive) {
+                    this.initAudio();
+                    icon.className = 'ph-fill ph-speaker-high text-primary';
+                    Swal.fire({ title: 'Suara Diaktifkan', icon: 'success', toast: true, position: 'top-end', showConfirmButton: false, timer: 1500 });
+                } else {
+                    icon.className = 'ph-fill ph-speaker-slash text-slate-500';
+                    Swal.fire({ title: 'Suara Dimatikan', icon: 'info', toast: true, position: 'top-end', showConfirmButton: false, timer: 1500 });
+                }
+            },
+
+            toggleTheme: function() {
+                document.body.classList.toggle('dark');
+                this.state.isDark = document.body.classList.contains('dark');
+            },
+
+            toggleFullScreen: function() {
+                if (!document.fullscreenElement) {
+                    document.documentElement.requestFullscreen().catch(err => {
+                        console.log(`Error full screen: ${err.message}`);
+                    });
+                } else {
+                    document.exitFullscreen();
+                }
+            },
+
+            startApp: function() {
+                this.playSound('click');
+                // Auto enable sound if user clicks start
+                if(!this.state.bgmActive) this.toggleBGM();
+                
+                document.getElementById('top-nav').classList.remove('hidden-view');
+                document.getElementById('footer').classList.remove('hidden-view');
+                this.navigate('dashboard', 'Beranda');
+            },
+
+            goHome: function() {
+                this.playSound('click');
+                this.navigate('dashboard', 'Beranda');
+            },
+
+            navigate: function(viewId, breadcrumbText = '') {
+                this.playSound('click');
+                // Hide all views
+                const views = document.querySelectorAll('section[id^="view-"]');
+                views.forEach(v => v.classList.add('hidden-view'));
+                
+                // Route handling for Quiz Engine
+                if (viewId === 'latihan' || viewId === 'kuis' || viewId === 'asesmen') {
+                    document.getElementById('view-quiz-engine').classList.remove('hidden-view');
+                    this.Quiz.init(viewId);
+                } else {
+                    // Show target view
+                    const target = document.getElementById(`view-${viewId}`);
+                    if(target) target.classList.remove('hidden-view');
+                }
+
+                // Update Breadcrumb
+                if (breadcrumbText) {
+                    document.getElementById('breadcrumb').innerHTML = 
+                        breadcrumbText === 'Beranda' ? 'Beranda' : `Beranda <i class="ph-bold ph-caret-right mx-1 text-slate-400"></i> ${breadcrumbText}`;
+                }
+
+                // Special initializations
+                if (viewId === 'games') {
+                    this.Game.init();
+                }
+
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            },
+
+            submitRefleksi: function(e) {
+                e.preventDefault();
+                this.playSound('success');
+                confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+                Swal.fire({
+                    title: 'Hebat!',
+                    text: 'Terima kasih sudah mengisi jurnal refleksi hari ini.',
+                    icon: 'success',
+                    confirmButtonText: 'Kembali ke Beranda',
+                    confirmButtonColor: '#4F8EF7'
+                }).then(() => {
+                    e.target.reset();
+                    this.goHome();
+                });
+            }
+        };
+
+        /**
+         * SIMULATIONS MODULE
+         */
+        App.Simulations = {
+            playBunyi: function() {
+                App.playSound('click');
+                const waves = [document.getElementById('sim-wave-1'), document.getElementById('sim-wave-2'), document.getElementById('sim-wave-3')];
+                waves.forEach(w => {
+                    w.classList.remove('anim-wave');
+                    void w.offsetWidth; // trigger reflow
+                    w.classList.add('anim-wave');
+                });
+            },
+            playCahaya: function() {
+                App.playSound('click');
+                const beam = document.getElementById('sim-beam');
+                beam.classList.toggle('anim-beam');
+            }
+        };
+
+        /**
+         * GAME MODULE (MEMORY CARD)
+         */
+        App.Game = {
+            cardsData: [
+                { id: 1, icon: 'ph-speaker-high', name: 'Sumber Bunyi' },
+                { id: 1, icon: 'ph-speaker-high', name: 'Sumber Bunyi' },
+                { id: 2, icon: 'ph-sun', name: 'Sumber Cahaya' },
+                { id: 2, icon: 'ph-sun', name: 'Sumber Cahaya' },
+                { id: 3, icon: 'ph-mountains', name: 'Gema (Pemantulan)' },
+                { id: 3, icon: 'ph-mountains', name: 'Gema (Pemantulan)' },
+                { id: 4, icon: 'ph-rainbow', name: 'Pelangi (Penguraian)' },
+                { id: 4, icon: 'ph-rainbow', name: 'Pelangi (Penguraian)' },
+                { id: 5, icon: 'ph-guitar', name: 'Getaran Senar' },
+                { id: 5, icon: 'ph-guitar', name: 'Getaran Senar' },
+                { id: 6, icon: 'ph-sunglasses', name: 'Benda Bening' },
+                { id: 6, icon: 'ph-sunglasses', name: 'Benda Bening' },
+            ],
+            hasFlippedCard: false,
+            lockBoard: false,
+            firstCard: null,
+            secondCard: null,
+            moves: 0,
+            matches: 0,
+
+            init: function() {
+                this.moves = 0;
+                this.matches = 0;
+                this.hasFlippedCard = false;
+                this.lockBoard = false;
+                this.firstCard = null;
+                this.secondCard = null;
+                document.getElementById('game-moves').innerText = '0';
+                
+                const board = document.getElementById('memory-board');
+                board.innerHTML = '';
+                
+                // Shuffle
+                const shuffled = this.cardsData.sort(() => 0.5 - Math.random());
+                
+                shuffled.forEach((card, index) => {
+                    const cardEl = document.createElement('div');
+                    cardEl.classList.add('memory-card');
+                    cardEl.dataset.id = card.id;
+                    cardEl.innerHTML = `
+                        <div class="front-face"><i class="ph-duotone ${card.icon}"></i></div>
+                        <div class="back-face"><i class="ph-bold ph-question"></i></div>
+                    `;
+                    cardEl.addEventListener('click', () => this.flipCard(cardEl));
+                    board.appendChild(cardEl);
+                });
+            },
+
+            flipCard: function(cardEl) {
+                if (this.lockBoard) return;
+                if (cardEl === this.firstCard) return;
+
+                App.playSound('click');
+                cardEl.classList.add('flip');
+
+                if (!this.hasFlippedCard) {
+                    this.hasFlippedCard = true;
+                    this.firstCard = cardEl;
+                    return;
+                }
+
+                this.secondCard = cardEl;
+                this.moves++;
+                document.getElementById('game-moves').innerText = this.moves;
+                this.checkForMatch();
+            },
+
+            checkForMatch: function() {
+                let isMatch = this.firstCard.dataset.id === this.secondCard.dataset.id;
+                isMatch ? this.disableCards() : this.unflipCards();
+            },
+
+            disableCards: function() {
+                App.playSound('success');
+                this.firstCard.removeEventListener('click', this.flipCard);
+                this.secondCard.removeEventListener('click', this.flipCard);
+                this.matches++;
+                
+                if(this.matches === this.cardsData.length / 2) {
+                    setTimeout(() => {
+                        confetti({ particleCount: 150, spread: 80 });
+                        Swal.fire('Selamat!', `Kamu menyelesaikan game dalam ${this.moves} langkah!`, 'success');
+                    }, 500);
+                }
+                this.resetBoard();
+            },
+
+            unflipCards: function() {
+                this.lockBoard = true;
+                setTimeout(() => {
+                    this.firstCard.classList.remove('flip');
+                    this.secondCard.classList.remove('flip');
+                    this.resetBoard();
+                }, 1000);
+            },
+
+            resetBoard: function() {
+                [this.hasFlippedCard, this.lockBoard] = [false, false];
+                [this.firstCard, this.secondCard] = [null, null];
+            }
+        };
+
+        /**
+         * QUIZ ENGINE
+         * Menangani Latihan (tanpa waktu), Kuis (waktu singkat), Asesmen (formal)
+         */
+        App.Quiz = {
+            // Contoh Basis Data Soal (Dapat ditambah hingga puluhan soal)
+            database: [
+                { q: "Sumber cahaya terbesar bagi bumi adalah...", options: ["Bulan", "Bintang", "Matahari", "Lampu"], answer: 2 },
+                { q: "Bunyi tidak dapat merambat melalui...", options: ["Benda padat", "Benda cair", "Udara", "Ruang hampa"], answer: 3 },
+                { q: "Peristiwa sendok yang tampak bengkok saat dimasukkan ke dalam gelas berisi air membuktikan bahwa cahaya dapat...", options: ["Dipantulkan", "Dibiaskan", "Diuraikan", "Merambat lurus"], answer: 1 },
+                { q: "Kelelawar dapat terbang di malam hari yang gelap tanpa menabrak karena menggunakan sistem gema. Hal ini membuktikan bunyi dapat...", options: ["Diserap", "Dipantulkan", "Dibiaskan", "Diuraikan"], answer: 1 },
+                { q: "Benda yang dapat menyerap bunyi dengan baik untuk mencegah gaung di bioskop adalah...", options: ["Kaca dan besi", "Karpet dan busa", "Kayu dan air", "Plastik dan keramik"], answer: 1 }
+            ],
+            
+            questions: [],
+            currentQ: 0,
+            score: 0,
+            type: '',
+            timer: null,
+            timeLeft: 0,
+
+            init: function(type) {
+                this.type = type;
+                this.score = 0;
+                this.currentQ = 0;
+                
+                // Hide result, show question
+                document.getElementById('quiz-result-container').classList.add('hidden');
+                document.getElementById('quiz-question-container').classList.remove('hidden');
+                
+                // Setup Title & Questions based on type
+                if (type === 'latihan') {
+                    document.getElementById('quiz-title').innerText = "Latihan Soal";
+                    document.getElementById('quiz-timer-container').classList.add('hidden');
+                    this.questions = [...this.database].sort(() => 0.5 - Math.random()).slice(0, 5); // Ambil 5 soal acak
+                } else if (type === 'kuis') {
+                    document.getElementById('quiz-title').innerText = "Kuis Cepat";
+                    this.questions = [...this.database].sort(() => 0.5 - Math.random());
+                    this.startTimer(60); // 60 Detik untuk Kuis
+                } else if (type === 'asesmen') {
+                    document.getElementById('quiz-title').innerText = "Asesmen Sumatif";
+                    this.questions = [...this.database]; // Semua soal
+                    this.startTimer(300); // 5 Menit
+                }
+
+                document.getElementById('quiz-total-num').innerText = this.questions.length;
+                this.renderQuestion();
+            },
+
+            startTimer: function(seconds) {
+                this.timeLeft = seconds;
+                const container = document.getElementById('quiz-timer-container');
+                const display = document.getElementById('quiz-timer');
+                container.classList.remove('hidden');
+                
+                clearInterval(this.timer);
+                this.updateTimerDisplay(display);
+
+                this.timer = setInterval(() => {
+                    this.timeLeft--;
+                    this.updateTimerDisplay(display);
+                    
+                    if (this.timeLeft <= 10) container.classList.add('animate-pulse');
+                    
+                    if (this.timeLeft <= 0) {
+                        clearInterval(this.timer);
+                        Swal.fire('Waktu Habis!', 'Mari kita lihat nilaimu.', 'warning').then(() => this.showResult());
+                    }
+                }, 1000);
+            },
+
+            updateTimerDisplay: function(el) {
+                let m = Math.floor(this.timeLeft / 60);
+                let s = this.timeLeft % 60;
+                el.innerText = `${m}:${s < 10 ? '0' : ''}${s}`;
+            },
+
+            renderQuestion: function() {
+                const q = this.questions[this.currentQ];
+                document.getElementById('quiz-current-num').innerText = this.currentQ + 1;
+                document.getElementById('quiz-question-text').innerText = q.q;
+                
+                // Update Progress
+                const progress = ((this.currentQ) / this.questions.length) * 100;
+                document.getElementById('quiz-progress').style.width = `${progress}%`;
+
+                const optionsContainer = document.getElementById('quiz-options');
+                optionsContainer.innerHTML = '';
+                
+                q.options.forEach((opt, index) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'w-full text-left p-4 rounded-xl border-2 border-gray-200 dark:border-gray-600 hover:border-primary hover:bg-blue-50 dark:hover:bg-slate-700 transition font-medium';
+                    btn.innerHTML = `<span class="inline-block w-6 h-6 rounded-full bg-gray-200 text-center mr-3 text-sm leading-6">${String.fromCharCode(65 + index)}</span> ${opt}`;
+                    btn.onclick = () => this.checkAnswer(index, btn);
+                    optionsContainer.appendChild(btn);
+                });
+            },
+
+            checkAnswer: function(selectedIndex, btnEl) {
+                const correctIndex = this.questions[this.currentQ].answer;
+                const allBtns = document.getElementById('quiz-options').querySelectorAll('button');
+                
+                // Disable all buttons
+                allBtns.forEach(b => b.disabled = true);
+
+                if (selectedIndex === correctIndex) {
+                    App.playSound('success');
+                    btnEl.classList.remove('border-gray-200', 'hover:bg-blue-50');
+                    btnEl.classList.add('border-success', 'bg-green-50', 'dark:bg-green-900/30', 'text-green-700', 'dark:text-green-400');
+                    this.score++;
+                } else {
+                    App.playSound('wrong');
+                    btnEl.classList.remove('border-gray-200', 'hover:bg-blue-50');
+                    btnEl.classList.add('border-red-400', 'bg-red-50', 'dark:bg-red-900/30', 'text-red-700', 'dark:text-red-400');
+                    // Show correct answer
+                    allBtns[correctIndex].classList.add('border-success', 'bg-green-50', 'dark:bg-green-900/30');
+                    
+                    // Add shake effect to container
+                    document.getElementById('quiz-question-container').classList.add('animate-shake');
+                    setTimeout(() => document.getElementById('quiz-question-container').classList.remove('animate-shake'), 500);
+                }
+
+                setTimeout(() => {
+                    this.currentQ++;
+                    if (this.currentQ < this.questions.length) {
+                        this.renderQuestion();
+                    } else {
+                        this.showResult();
+                    }
+                }, 1000); // Jeda 1 detik sebelum soal berikutnya
+            },
+
+            showResult: function() {
+                clearInterval(this.timer);
+                document.getElementById('quiz-question-container').classList.add('hidden');
+                document.getElementById('quiz-timer-container').classList.add('hidden');
+                
+                // Calculate Final Score (0 - 100)
+                const finalScore = Math.round((this.score / this.questions.length) * 100);
+                
+                const resultContainer = document.getElementById('quiz-result-container');
+                resultContainer.classList.remove('hidden');
+                
+                document.getElementById('quiz-final-score').innerText = finalScore;
+                
+                let badge = '🥉';
+                let feedback = '';
+                
+                if (finalScore >= 90) {
+                    badge = '🥇';
+                    feedback = 'Luar biasa! Pemahamanmu sangat baik. (Sang Juara)';
+                    confetti({ particleCount: 150, spread: 100, origin: { y: 0.6 } });
+                    App.playSound('success');
+                } else if (finalScore >= 70) {
+                    badge = '🥈';
+                    feedback = 'Kerja bagus! Kamu sudah memahami materi ini. (Hebat)';
+                    App.playSound('success');
+                } else {
+                    badge = '🥉';
+                    feedback = 'Jangan menyerah! Mari baca materi lagi. (Pemula)';
+                }
+
+                document.getElementById('quiz-badge').innerText = badge;
+                document.getElementById('quiz-feedback').innerText = feedback;
+                document.getElementById('quiz-progress').style.width = `100%`;
+            },
+
+            reset: function() {
+                this.init(this.type);
+            }
+        };
+
+        // Custom CSS for JS injected animations
+        const style = document.createElement('style');
+        style.innerHTML = `
+            @keyframes shake {
+                0%, 100% { transform: translateX(0); }
+                25% { transform: translateX(-5px); }
+                75% { transform: translateX(5px); }
+            }
+            .animate-shake { animation: shake 0.3s ease-in-out; }
+            .perspective-1000 { perspective: 1000px; }
+        `;
+        document.head.appendChild(style);
+
+    </script>
+</body>
+</html>
